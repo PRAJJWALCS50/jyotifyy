@@ -10,19 +10,87 @@
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Cormorant+Garamond:wght@600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/style.css">
 <style>
-.db{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;padding:36px 0 0}
-.db b{font:600 clamp(44px,8vw,72px)/1 Poppins,sans-serif;color:var(--gold)}
-.db span{font:500 clamp(18px,2.6vw,24px)/1.2 Poppins,sans-serif;color:var(--ink);letter-spacing:.02em}
-.home-tools{padding-top:28px}
+.home-page {
+  min-height: 100vh;
+  background: radial-gradient(ellipse at 50% 15%, #292041 0%, transparent 62%), #110f20;
+}
+.home-page .wrap { width: min(100% - 36px, 980px); padding: 0; margin-inline: auto; }
+.home-page header { border-bottom: 1px solid #4d4159; min-height: 74px; }
+.home-page .brand { letter-spacing: .14em; }
+.home-hero { position: relative; isolation: isolate; padding: clamp(52px, 10vw, 108px) 0 36px; text-align: center; }
+.home-hero::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: min(76vw, 460px);
+  aspect-ratio: 2;
+  inset: 24px 0 auto;
+  margin-inline: auto;
+  border: 1px solid #e8be6e26;
+  border-radius: 50%;
+  transform: rotate(-12deg);
+  pointer-events: none;
+}
+.home-hero .star { color: var(--gold); font-size: 26px; }
+.home-hero h1 {
+  color: var(--ink);
+  font: 600 clamp(44px, 8.5vw, 90px)/.95 "Cormorant Garamond", Georgia, serif;
+  letter-spacing: -.04em;
+  margin: 9px auto 16px;
+  max-width: 15ch;
+  text-wrap: balance;
+}
+.home-hero .lead { color: #d9cfe4; max-width: 44ch; margin: 0 auto; text-wrap: pretty; }
+.db { display: flex; align-items: baseline; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 24px 0 0; color: #d9cfe4; font-size: 14px; }
+.db b { color: var(--gold); font-size: 19px; }
+.home-page .home-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; padding: 0 0 56px; }
+.home-page .twin {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  align-items: center;
+  gap: 5px 12px;
+  min-height: 135px;
+  padding: clamp(18px, 3.5vw, 30px);
+  background: #211b33;
+  border: 1px solid #675170;
+  border-radius: 16px;
+  color: var(--ink);
+  text-decoration: none;
+}
+.home-page .twin:hover { background: #302344; border-color: var(--gold); }
+.home-page .twin:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
+.home-page .twin h2 { grid-column: 1; margin: 0; font: 600 clamp(28px, 4vw, 39px)/1.05 "Cormorant Garamond", Georgia, serif; }
+.home-page .twin p { grid-row: 2; grid-column: 1; color: #d9cfe4; font-size: 14px; margin: 0; }
+.home-page .twin span {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  color: var(--gold);
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #7e655b;
+  border-radius: 50%;
+}
+@media (max-width: 620px) {
+  .home-page .home-tools { grid-template-columns: 1fr; }
+  .home-page .twin { min-height: 108px; }
+}
 </style>
 </head>
-<body>
+<body class="home-page">
 <div class="wrap"><header><a class="brand" href="/">JYOTIFYY</a></header></div>
 <main class="wrap">
-  <p class="db"><b>35,000+</b><span>Verified Chart Database</span></p>
-  <section class="home-tools">
-    <a class="twin" href="/panchang"><h2>Panchang Twin</h2><span>→</span></a>
-    <a class="twin" href="/lagna"><h2>Lagna Twin</h2><span>→</span></a>
+  <div class="home-hero">
+    <span class="star" aria-hidden="true">✦</span>
+    <h1>Find your birth chart twin</h1>
+    <p class="lead">Find well-known people who share parts of your Vedic birth chart.</p>
+    <p class="db"><b>35,000+</b><span>verified charts</span></p>
+  </div>
+  <section class="home-tools" aria-label="Birth chart tools">
+    <a class="twin" href="/panchang"><h2>Panchang Twin</h2><p>Match by Tithi, Vaar and Nakshatra.</p><span aria-hidden="true">→</span></a>
+    <a class="twin" href="/lagna"><h2>Lagna Twin</h2><p>Find people who share your rising sign.</p><span aria-hidden="true">→</span></a>
   </section>
 </main>
 </body>
