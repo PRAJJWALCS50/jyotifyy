@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jyotifyy · Lagna Twin</title>
+<meta name="description" content="Enter your birth date, time and place to see your Lagna, the planets in it and the planets aspecting it, and find well-known people with the same Lagna pattern.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Cormorant+Garamond:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="wrap"><header><a class="brand" href="/">JYOTIFYY</a><nav><a href="/panchang">Panchang Twin</a><a href="/lagna" aria-current="page">Lagna Twin</a></nav></header></div>
+<main class="wrap">
+<section class="hero">
+  <div>
+    <h1>Who shares <span>your Lagna?</span></h1>
+    <p class="lead">Your Lagna is the sign that was rising on the eastern horizon at the moment you were born. We work it out from the real sky, find the planets sitting in it and the planets aspecting it, and show you the well-known people with the same pattern.</p>
+    <form id="f" novalidate>
+      <div class="row">
+        <label>Date of birth<input type="date" id="dob" required min="1800-01-01" max="2100-12-31"></label>
+        <label>Time of birth<input type="time" id="tob" required></label>
+      </div>
+      <p class="hint">The Lagna moves about one degree every four minutes, so an exact birth time matters here.</p>
+      <label class="place">Place of birth (city)
+        <input type="text" id="pob" autocomplete="off" placeholder="e.g. Varanasi, Pune, Lucknow" role="combobox" aria-expanded="false" aria-controls="sugg" required>
+        <ul class="sugg" id="sugg" role="listbox"></ul>
+      </label>
+      <p class="err" id="err" role="alert"></p>
+      <button class="go" id="go" type="submit">Find my Lagna matches</button>
+    </form>
+  </div>
+  <svg class="sky" viewBox="0 0 520 520" role="img" aria-label="A zodiac sign rising on the eastern horizon">
+    <defs>
+      <radialGradient id="gl"><stop offset="0" stop-color="#e8be6e" stop-opacity=".45"/><stop offset="1" stop-color="#e8be6e" stop-opacity="0"/></radialGradient>
+      <linearGradient id="dawn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1f5e" stop-opacity="0"/><stop offset="1" stop-color="#ff7a3c" stop-opacity=".35"/></linearGradient>
+      <radialGradient id="pt"><stop offset="0" stop-color="#fff4d6"/><stop offset=".4" stop-color="#f0aa46"/><stop offset="1" stop-color="#f0aa46" stop-opacity="0"/></radialGradient>
+    </defs>
+    <circle cx="260" cy="260" r="250" fill="url(#gl)" opacity=".3"/>
+    <path d="M40 330 A220 220 0 0 1 480 330 Z" fill="url(#dawn)"/>
+    <g class="orbit" id="zod" style="transform-origin:260px 330px"></g>
+    <line x1="20" y1="330" x2="500" y2="330" stroke="#e8be6e" stroke-width="2" stroke-opacity=".8"/>
+    <rect x="20" y="331" width="480" height="170" fill="#0b0a24"/>
+    <circle cx="40" cy="330" r="34" fill="url(#pt)"/>
+    <text x="40" y="372" text-anchor="middle" fill="#e8be6e" font-size="15" font-family="Poppins,sans-serif">East</text>
+    <text x="480" y="372" text-anchor="middle" fill="#b9b3d6" font-size="15" font-family="Poppins,sans-serif">West</text>
+    <g id="stars"></g>
+  </svg>
+</section>
+</main>
+<section id="out" class="wrap" aria-live="polite">
+  <div class="sec-h"><h2>Your Lagna</h2><p id="meta"></p></div>
+  <div class="angs three" id="angs"></div>
+  <p class="note" id="note"></p>
+</section>
+<section id="res" class="wrap" aria-live="polite">
+  <div class="sec-h"><h2 id="resH">Your top 10 Lagna Twins</h2><p id="resP"></p></div>
+  <div class="people" id="people"></div>
+</section>
+<footer class="wrap">Jyotifyy · Sidereal zodiac (Lahiri), whole-sign houses. Summaries and links from Wikipedia.</footer>
+<script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
+<script src="/config.js"></script>
+<script src="/panchang.js"></script>
+<script src="/lagna.js"></script>
+<script src="/lagna-app.js"></script>
+</body>
+</html>

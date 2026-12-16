@@ -3,7 +3,6 @@
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-  /* ---------- sky illustration ---------- */
   const ring = $('ring'), stars = $('stars');
   ring.innerHTML = Array.from({ length: 27 }, (_, i) => {
     const a = (i / 27) * 2 * Math.PI - Math.PI / 2, x = 260 + 205 * Math.cos(a), y = 260 + 205 * Math.sin(a);
@@ -15,7 +14,6 @@
     return `<circle class="twk" cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${r.toFixed(1)}" fill="#fff" style="animation-delay:${(rnd() * 3).toFixed(1)}s"/>`;
   }).join('');
 
-  /* ---------- place search (Open-Meteo geocoding, gives lat/lon + IANA time zone) ---------- */
   const pob = $('pob'), sugg = $('sugg');
   let place = null, items = [], sel = -1, timer = null, lastQ = '';
   function showSugg(list) {
@@ -56,17 +54,16 @@
 
   $('notime').addEventListener('change', e => { $('tob').disabled = e.target.checked; });
 
-  /* ---------- Panchang cards ---------- */
   const fmt = (d, tz, o) => new Intl.DateTimeFormat('en-IN', { timeZone: tz, ...o }).format(d);
   function renderPanchang(p, birth) {
-    const card = (k, c, title, big, sub, extra, key) =>
+    const card = (c, title, big, sub, extra, key) =>
       `<div class="ang${key ? ' key' : ''}" style="--c:var(--${c})"><small>${title}</small><b>${esc(big)}</b><span>${esc(sub)}</span><em>${esc(extra)}</em></div>`;
     $('angs').innerHTML = [
-      card('t', 'jal', 'Tithi · water', p.tithi.name, `${p.tithi.paksha} paksha`, `${p.tithi.index} of 30`, 1),
-      card('v', 'agni', 'Vaar · fire', p.vaar.name, p.vaar.en, 'Sunrise to sunrise', 1),
-      card('n', 'vayu', 'Nakshatra · air', p.nakshatra.name, `Pada ${p.nakshatra.pada}`, `${p.nakshatra.index} of 27`, 1),
-      card('y', 'aakash', 'Yoga · space', p.yoga.name, 'Sun + Moon', `${p.yoga.index} of 27`, 0),
-      card('k', 'prithvi', 'Karana · earth', p.karana.name, 'Half of a tithi', '', 0)
+      card('jal', 'Tithi · water', p.tithi.name, `${p.tithi.paksha} paksha`, `${p.tithi.index} of 30`, 1),
+      card('agni', 'Vaar · fire', p.vaar.name, p.vaar.en, 'Sunrise to sunrise', 1),
+      card('vayu', 'Nakshatra · air', p.nakshatra.name, `Pada ${p.nakshatra.pada}`, `${p.nakshatra.index} of 27`, 1),
+      card('aakash', 'Yoga · space', p.yoga.name, 'Sun + Moon', `${p.yoga.index} of 27`, 0),
+      card('prithvi', 'Karana · earth', p.karana.name, 'Half of a tithi', '', 0)
     ].join('');
     const when = fmt(p.utc, birth.tz, { day: 'numeric', month: 'short', year: 'numeric' }) + (birth.noTime ? ' (time assumed 12:00)' : ', ' + birth.time);
     $('meta').textContent = `${when} · ${birth.label}`;
@@ -82,19 +79,17 @@
     $('out').classList.add('show');
   }
 
-  /* ---------- database (Supabase REST) ---------- */
   async function findMatches(p) {
     if (!cfg.supabaseUrl || !cfg.supabaseAnonKey) return null;
-    const r = await fetch(`${cfg.supabaseUrl}/rest/v1/rpc/match_panchang`, {
+    const r = await fetch(`${cfg.supabaseUrl}/rest/v1/rpc/match_panchang_v2`, {
       method: 'POST',
       headers: { apikey: cfg.supabaseAnonKey, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ p_tithi: p.tithi.index, p_vaar: p.vaar.index, p_nakshatra: p.nakshatra.index })
+      body: JSON.stringify({ p_tithi: p.tithi.index, p_vaar: p.vaar.index, p_nakshatra: p.nakshatra.index, p_yoga: p.yoga.index, p_karana: p.karana.index })
     });
     if (!r.ok) throw new Error('db ' + r.status);
     return r.json();
   }
 
-  /* ---------- Wikipedia summary ---------- */
   const wikiCache = new Map();
   async function wiki(title) {
     if (wikiCache.has(title)) return wikiCache.get(title);
@@ -103,27 +98,32 @@
     wikiCache.set(title, pr); return pr;
   }
   const firstSentences = (t, n = 3) => (t.match(/[^.!?]+[.!?]+(\s|$)/g) || [t]).slice(0, n).join('').trim();
-
   const nice = n => { const s = String(n || '').trim(); const m = /^([^,]+),\s*([^,]+)$/.exec(s); return m ? `${m[2]} ${m[1]}` : s; };
+  const dbSummary = m => m.summary || '';
+  const dbLink = m => m.wiki_url || '';
+
+  /* Match badge for the closest-matches list: 100% = all five angas, 80% = four */
+  const badge = m => {
+    if (m.match_pct >= 100) return '<span class="pct p100">100% match <i>· same Yoga and Karana too</i></span>';
+    return `<span class="pct p80">80% match <i>· same ${m.yoga_match ? 'Yoga' : 'Karana'} too</i></span>`;
+  };
+
   let all = [], shown = 0;
-  function personCard(m, i) {
-    const t = m.wiki_title || m.name;
-    const year = m.birth_year || (m.birth_date ? String(m.birth_date).slice(0, 4) : '');
-    return `<article class="p" id="p${i}"><div class="ph">${esc((nice(m.name) || '?')[0])}</div><div>
-      <h3>${esc(nice(m.name))}</h3><p class="when">${esc([year && 'Born ' + year, (m.place || m.birth_place || '').replace(/,\s*$/, '')].filter(Boolean).join(' · '))}</p>
+  function personCard(m, id, withBadge) {
+    const year = m.birth_year || '';
+    return `<article class="p" id="${id}"><div class="ph">${esc((nice(m.name) || '?')[0])}</div><div>
+      ${withBadge ? badge(m) : ''}<h3>${esc(nice(m.name))}</h3><p class="when">${esc([year && 'Born ' + year, (m.place || '').replace(/,\s*$/, '')].filter(Boolean).join(' · '))}</p>
       <p class="sum wait">Loading summary…</p>
-      <a href="https://en.wikipedia.org/wiki/${encodeURIComponent(t.replace(/ /g, '_'))}" target="_blank" rel="noopener">Read on Wikipedia →</a></div></article>`;
+      <a href="https://en.wikipedia.org/wiki/${encodeURIComponent(nice(m.name).replace(/ /g, '_'))}" target="_blank" rel="noopener">Read on Wikipedia →</a></div></article>`;
   }
-  const dbSummary = m => m.summary || m.bio || m.description || '';
-  const dbLink = m => m.wiki_url || m.wikipedia_url || m.wikipedia || '';
-  async function fillWiki(m, i) {
-    const el = $('p' + i); if (!el) return;
+  async function fillWiki(m, id) {
+    const el = $(id); if (!el) return;
     const sum = el.querySelector('.sum'), a = el.querySelector('a');
     if (dbLink(m)) a.href = dbLink(m);
     const setImg = src => { const img = document.createElement('img'); img.className = 'ph'; img.alt = ''; img.loading = 'lazy'; img.src = src; img.onerror = () => img.remove(); const ph = el.querySelector('.ph'); if (ph) ph.replaceWith(img); };
     if (m.image_url && /^https:\/\//.test(m.image_url)) setImg(m.image_url);
     if (dbSummary(m)) { sum.textContent = firstSentences(dbSummary(m)); sum.classList.remove('wait'); if (dbLink(m)) return; }
-    const s = await wiki(m.wiki_title || (dbLink(m) ? decodeURIComponent(dbLink(m).split('/wiki/')[1] || '') : '') || nice(m.name));
+    const s = await wiki((dbLink(m) ? decodeURIComponent(dbLink(m).split('/wiki/')[1] || '') : '') || nice(m.name));
     if (dbSummary(m)) { if (s && s.content_urls && s.content_urls.desktop) a.href = s.content_urls.desktop.page; return; }
     if (s && s.extract && s.type !== 'disambiguation') {
       sum.textContent = firstSentences(s.extract); sum.classList.remove('wait');
@@ -131,33 +131,55 @@
       if (!m.image_url && s.thumbnail && s.thumbnail.source) setImg(s.thumbnail.source);
     } else {
       sum.textContent = 'No Wikipedia summary found for this name.';
-      a.href = 'https://en.wikipedia.org/w/index.php?search=' + encodeURIComponent(m.name);
+      a.href = 'https://en.wikipedia.org/w/index.php?search=' + encodeURIComponent(nice(m.name));
       a.textContent = 'Search on Wikipedia →';
     }
   }
   function showMore() {
     const next = all.slice(shown, shown + (cfg.pageSize || 12));
-    $('people').insertAdjacentHTML('beforeend', next.map((m, k) => personCard(m, shown + k)).join(''));
-    next.forEach((m, k) => fillWiki(m, shown + k));
+    $('people').insertAdjacentHTML('beforeend', next.map((m, k) => personCard(m, 'p' + (shown + k), false)).join(''));
+    next.forEach((m, k) => fillWiki(m, 'p' + (shown + k)));
     shown += next.length;
     $('more').hidden = shown >= all.length;
   }
   $('more').addEventListener('click', showMore);
 
+  /* Closest matches: people from the list above who also share the Yoga and/or Karana, 100% first then 80% */
+  let close = [], closeShown = 0;
+  function showMoreClose() {
+    const next = close.slice(closeShown, closeShown + (cfg.pageSize || 12));
+    $('close').insertAdjacentHTML('beforeend', next.map((m, k) => personCard(m, 'c' + (closeShown + k), true)).join(''));
+    next.forEach((m, k) => fillWiki(m, 'c' + (closeShown + k)));
+    closeShown += next.length;
+    $('moreClose').hidden = closeShown >= close.length;
+  }
+  $('moreClose').addEventListener('click', showMoreClose);
+  function renderClose(list) {
+    close = list.filter(m => m.match_pct >= 80).sort((a, b) => b.match_pct - a.match_pct);
+    closeShown = 0; $('close').innerHTML = ''; $('moreClose').hidden = true;
+    const full = close.filter(m => m.match_pct >= 100).length, four = close.length - full;
+    $('closeH').textContent = close.length
+      ? `Closest matches · ${full} at 100%, ${four} at 80%`
+      : 'Closest matches';
+    if (!close.length) $('close').innerHTML = '<div class="empty">No one above also shares your Yoga or Karana yet.</div>';
+    else showMoreClose();
+    $('closeWrap').hidden = false;
+  }
+
   function renderMatches(list) {
-    const res = $('res'); res.classList.add('show');
+    $('res').classList.add('show');
+    $('closeWrap').hidden = true;
     $('people').innerHTML = ''; all = list || []; shown = 0; $('more').hidden = true;
     if (list === null) {
-      $('resH').textContent = 'People born on your Panchang';
       $('people').innerHTML = '<div class="empty">Our verified chart database is being connected. Once it is live, everyone born on your Tithi, Vaar and Nakshatra will appear here.</div>';
       return;
     }
     $('resH').textContent = list.length ? `${list.length} ${list.length === 1 ? 'person was' : 'people were'} born on your Panchang` : 'No exact match yet';
     if (!list.length) { $('people').innerHTML = '<div class="empty">No one in our verified charts shares all three of your Tithi, Vaar and Nakshatra yet. The database keeps growing, so check back later.</div>'; return; }
     showMore();
+    renderClose(list);
   }
 
-  /* ---------- submit ---------- */
   $('f').addEventListener('submit', async e => {
     e.preventDefault();
     const err = $('err'); err.textContent = '';
@@ -174,7 +196,7 @@
       $('out').scrollIntoView({ behavior: 'smooth', block: 'start' });
       let list;
       try { list = await findMatches(p); } catch (x) { list = undefined; }
-      if (list === undefined) { $('res').classList.add('show'); $('people').innerHTML = '<div class="empty">Could not reach the database. Please try again in a moment.</div>'; }
+      if (list === undefined) { $('res').classList.add('show'); $('closeWrap').hidden = true; $('more').hidden = true; $('people').innerHTML = '<div class="empty">Could not reach the database. Please try again in a moment.</div>'; }
       else renderMatches(list);
     } catch (x) {
       err.textContent = 'Something went wrong. Check the date and time and try again.';

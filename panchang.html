@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jyotifyy · Panchang Twin</title>
+<meta name="description" content="Enter your birth date, time and place to see your Panchang and find well-known people born with the same Tithi, Vaar and Nakshatra.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Cormorant+Garamond:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="wrap"><header><a class="brand" href="/">JYOTIFYY</a><nav><a href="/panchang" aria-current="page">Panchang Twin</a><a href="/lagna">Lagna Twin</a></nav></header></div>
+<main class="wrap">
+<section class="hero">
+  <div>
+    <h1>Who else was born <span>on your Panchang?</span></h1>
+    <p class="lead">Enter your birth date, time and place. We work out your Tithi, Vaar and Nakshatra from the real sky, and show you the well-known people who were born on exactly the same Panchang.</p>
+    <form id="f" novalidate>
+      <div class="row">
+        <label>Date of birth<input type="date" id="dob" required min="1800-01-01" max="2100-12-31"></label>
+        <label>Time of birth<input type="time" id="tob" required></label>
+      </div>
+      <label class="check"><input type="checkbox" id="notime"> I don't know the exact time (use 12:00 noon)</label>
+      <label class="place">Place of birth (city)
+        <input type="text" id="pob" autocomplete="off" placeholder="e.g. Varanasi, Pune, Lucknow" role="combobox" aria-expanded="false" aria-controls="sugg" required>
+        <ul class="sugg" id="sugg" role="listbox"></ul>
+      </label>
+      <p class="err" id="err" role="alert"></p>
+      <button class="go" id="go" type="submit">Find my Panchang matches</button>
+    </form>
+  </div>
+  <svg class="sky" viewBox="0 0 520 520" role="img" aria-label="The Moon inside the ring of 27 nakshatras">
+    <defs>
+      <radialGradient id="mg" cx="40%" cy="38%"><stop offset="0" stop-color="#fffbea"/><stop offset="1" stop-color="#e9e2c8"/></radialGradient>
+      <radialGradient id="gl"><stop offset="0" stop-color="#e8be6e" stop-opacity=".45"/><stop offset="1" stop-color="#e8be6e" stop-opacity="0"/></radialGradient>
+      <radialGradient id="ml"><stop offset="0" stop-color="#cfd6ff" stop-opacity=".5"/><stop offset="1" stop-color="#cfd6ff" stop-opacity="0"/></radialGradient>
+    </defs>
+    <circle cx="260" cy="260" r="250" fill="url(#gl)" opacity=".35"/>
+    <circle cx="260" cy="260" r="205" fill="none" stroke="#e8be6e" stroke-opacity=".35" stroke-dasharray="2 8"/>
+    <g class="orbit" id="ring"></g>
+    <circle cx="260" cy="260" r="120" fill="url(#ml)"/>
+    <circle cx="260" cy="260" r="62" fill="url(#mg)"/>
+    <path d="M260 198a62 62 0 0 1 0 124a44 62 0 0 0 0-124z" fill="#1b1845" opacity=".9"/>
+    <g id="stars"></g>
+  </svg>
+</section>
+</main>
+<section id="out" class="wrap" aria-live="polite">
+  <div class="sec-h"><h2>Your Panchang</h2><p id="meta"></p></div>
+  <div class="angs" id="angs"></div>
+  <p class="note" id="note"></p>
+</section>
+<section id="res" class="wrap" aria-live="polite">
+  <div class="sec-h"><h2 id="resH">People born on your Panchang</h2><p id="resP">Same Tithi, Vaar and Nakshatra</p></div>
+  <div class="people" id="people"></div>
+  <button class="more" id="more" type="button" hidden>Show more people</button>
+  <div id="closeWrap" hidden>
+    <h3 class="sub-h" id="closeH">Closest matches</h3>
+    <p class="sub-p" id="closeP">Same Tithi, Vaar and Nakshatra, and your Yoga or Karana as well. Each of the five parts of the Panchang counts for 20%.</p>
+    <div class="people" id="close"></div>
+    <button class="more" id="moreClose" type="button" hidden>Show more close matches</button>
+  </div>
+</section>
+<footer class="wrap">Jyotifyy · Summaries and links from Wikipedia.</footer>
+<script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
+<script src="/config.js"></script>
+<script src="/panchang.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

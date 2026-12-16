@@ -3,230 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Jyotifyy · Panchang match</title>
-<meta name="description" content="Enter your birth date, time and place to see your Panchang and find well-known people born with the same Tithi, Vaar and Nakshatra.">
+<title>Jyotifyy</title>
+<meta name="description" content="Panchang Twin and Lagna Twin: find well-known people whose sky matches yours.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Cormorant+Garamond:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
 <style>
-:root {
-  color-scheme: dark;
-  --bg: #12111f;
-  --panel: #1c1a2d;
-  --ink: #fff6e6;
-  --mute: #c5bfd3;
-  --gold: #f3cc8c;
-  --line: #51445a;
-  --jal: #92c6ff;
-  --agni: #ffab80;
-  --vayu: #81e3d1;
-  --aakash: #c5aaff;
-  --prithvi: #a7d891;
-  --serif: "Instrument Serif", Georgia, serif;
-}
-* { box-sizing: border-box; min-width: 0; }
-body {
-  margin: 0;
-  min-height: 100vh;
-  background: radial-gradient(ellipse at 80% 26%, #29203c 0%, transparent 52%), var(--bg);
-  color: var(--ink);
-  font: 16px/1.55 "DM Sans", system-ui, sans-serif;
-}
-a { color: var(--gold); }
-:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
-.wrap { width: min(100% - 48px, 1140px); margin-inline: auto; }
-.site-header {
-  min-height: 78px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  border-bottom: 1px solid var(--line);
-}
-.brand { font: 34px/1 var(--serif); color: var(--ink); text-decoration: none; }
-.brand span { color: var(--gold); font-size: 20px; vertical-align: 3px; margin-right: 4px; }
-.header-link { font-size: .875rem; text-decoration: none; }
-.header-link:hover, .p a:hover { text-decoration: underline; }
-.hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr);
-  align-items: center;
-  gap: clamp(24px, 5vw, 76px);
-  padding-block: clamp(38px, 7vw, 84px);
-}
-.eyebrow, figcaption {
-  color: var(--gold);
-  font-size: .75rem;
-  text-transform: uppercase;
-  letter-spacing: .16em;
-  font-weight: 700;
-}
-.eyebrow { margin: 0 0 14px; }
-h1 { margin: 0; font: 400 clamp(54px, 7vw, 96px)/.89 var(--serif); letter-spacing: -.015em; }
-h1 em { color: var(--gold); display: block; }
-.lead { color: var(--mute); max-width: 41ch; margin: 20px 0 25px; }
-form {
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  padding: clamp(17px, 3vw, 26px);
-  display: grid;
-  gap: 14px;
-  scroll-margin-top: 20px;
-}
-form h2 { margin: 0; font-size: 1.15rem; font-weight: 600; }
-.row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-label { display: grid; gap: 6px; font-size: .875rem; color: var(--mute); }
-input, button { font: inherit; }
-input[type=date], input[type=time], input[type=text] {
-  width: 100%;
-  min-height: 48px;
-  padding: 9px 12px;
-  border-radius: 9px;
-  border: 1px solid #635770;
-  background: var(--bg);
-  color: var(--ink);
-}
-input::placeholder { color: #aaa2ba; }
-input:disabled { opacity: .55; }
-.check { display: flex; gap: 8px; align-items: center; cursor: pointer; }
-.check input { width: 18px; height: 18px; margin: 0; flex: none; accent-color: var(--gold); }
-.place { position: relative; }
-.sugg {
-  position: absolute;
-  inset: 100% 0 auto;
-  margin: 5px 0 0;
-  background: #292439;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  list-style: none;
-  padding: 5px;
-  z-index: 5;
-  display: none;
-  max-height: 240px;
-  overflow: auto;
-}
-.sugg.open { display: block; }
-.sugg li { padding: 9px; border-radius: 6px; cursor: pointer; color: var(--ink); }
-.sugg li small { color: var(--mute); }
-.sugg li[aria-selected=true], .sugg li:hover { background: #483952; }
-.go, .more { min-height: 48px; border-radius: 9px; cursor: pointer; font-weight: 700; }
-.go { background: var(--gold); color: #241a19; border: 0; padding: 8px 14px; }
-.go:hover:not(:disabled) { background: #ffe1a8; }
-.go:disabled, .more:disabled { opacity: .6; cursor: wait; }
-.err { color: #ffb2a6; font-size: .875rem; margin: 0; }
-.err:empty { display: none; }
-.art { margin: 0; text-align: center; }
-.sky { display: block; width: 100%; max-width: 520px; margin-inline: auto; height: auto; }
-.sky .orbit { transform-origin: 260px 260px; animation: orbit 125s linear infinite; }
-.sky .twk { animation: twinkle 4s ease-in-out infinite; }
-@keyframes orbit { to { transform: rotate(360deg); } }
-@keyframes twinkle { 50% { opacity: .35; } }
-figcaption { margin: 6px 0 20px; }
-#out, #res { display: none; padding-block: 30px 42px; border-top: 1px solid var(--line); }
-#out.show, #res.show { display: block; }
-.sec-h { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; margin-bottom: 18px; }
-.sec-h h2 { font: 400 clamp(34px, 5vw, 52px)/1 var(--serif); margin: 0; }
-.sec-h p, .note { color: var(--mute); margin: 0; font-size: .875rem; }
-.note { margin-top: 14px; }
-.angs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
-.ang, .p, .empty { border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
-.ang { padding: 14px; border-top: 2px solid var(--c); overflow-wrap: anywhere; }
-.ang small { color: var(--mute); }
-.ang b { display: block; font: 32px/1.05 var(--serif); margin: 8px 0 3px; }
-.ang em { display: block; font-size: .8125rem; color: var(--c); font-style: normal; margin-top: 5px; }
-.people { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 14px; }
-.p { padding: 16px; display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 14px; }
-.p .ph { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; display: grid; place-items: center; background: #352b46; color: var(--gold); font: 28px var(--serif); }
-.p h3 { margin: 0; font-size: 1.125rem; }
-.p p { margin: 4px 0 8px; }
-.p .when, .p .sum.wait { color: var(--mute); }
-.p .when, .p a { font-size: .875rem; }
-.empty { grid-column: 1 / -1; padding: 24px; color: var(--mute); }
-.more { display: block; margin: 20px auto 0; padding-inline: 22px; background: var(--panel); border: 1px solid var(--line); color: var(--ink); }
-.more[hidden] { display: none; }
-footer { color: var(--mute); border-top: 1px solid var(--line); padding-block: 20px 30px; font-size: .8125rem; }
-@media (max-width: 900px) {
-  .angs { grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr)); }
-}
-@media (max-width: 760px) {
-  .hero { grid-template-columns: 1fr; }
-  .art { width: min(100%, 360px); margin-inline: auto; }
-}
-@media (max-width: 400px) {
-  .wrap { width: calc(100% - 32px); }
-  .row { grid-template-columns: 1fr; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .sky .orbit, .sky .twk { animation: none; }
-}
+.db{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;padding:36px 0 0}
+.db b{font:600 clamp(44px,8vw,72px)/1 Poppins,sans-serif;color:var(--gold)}
+.db span{font:500 clamp(18px,2.6vw,24px)/1.2 Poppins,sans-serif;color:var(--ink);letter-spacing:.02em}
+.home-tools{padding-top:28px}
 </style>
 </head>
 <body>
-
-<header class="site-header wrap">
-  <a class="brand" href="./"><span aria-hidden="true">✦</span> Jyotifyy</a>
-  <a class="header-link" href="#f">Find my matches <span aria-hidden="true">↗</span></a>
-</header>
-
+<div class="wrap"><header><a class="brand" href="/">JYOTIFYY</a></header></div>
 <main class="wrap">
-<section class="hero">
-  <div class="intro">
-    <p class="eyebrow">The Vedic birth calendar</p>
-    <h1>Who shares your <em>birth Panchang?</em></h1>
-    <p class="lead">Discover your Tithi, Vaar and Nakshatra, and find well-known people who share all three.</p>
-    <form id="f" novalidate aria-labelledby="form-title">
-      <h2 id="form-title">Enter your birth details</h2>
-      <div class="row">
-        <label>Date of birth<input type="date" id="dob" required min="1800-01-01" max="2100-12-31"></label>
-        <label>Time of birth<input type="time" id="tob" required></label>
-      </div>
-      <label class="check"><input type="checkbox" id="notime"> I don't know the exact time (use 12:00 noon)</label>
-      <label class="place">Place of birth (city)
-        <input type="text" id="pob" autocomplete="off" placeholder="Search for a city" role="combobox" aria-expanded="false" aria-controls="sugg" required>
-        <ul class="sugg" id="sugg" role="listbox"></ul>
-      </label>
-      <p class="err" id="err" role="alert"></p>
-      <button class="go" id="go" type="submit">Find my Panchang matches</button>
-    </form>
-  </div>
-  <figure class="art">
-  <svg class="sky" viewBox="0 0 520 520" role="img" aria-label="The Moon inside the ring of 27 nakshatras">
-    <defs>
-      <radialGradient id="mg" cx="40%" cy="38%"><stop offset="0" stop-color="#fffbea"/><stop offset="1" stop-color="#e9e2c8"/></radialGradient>
-      <radialGradient id="gl"><stop offset="0" stop-color="#e8be6e" stop-opacity=".45"/><stop offset="1" stop-color="#e8be6e" stop-opacity="0"/></radialGradient>
-      <radialGradient id="ml"><stop offset="0" stop-color="#cfd6ff" stop-opacity=".5"/><stop offset="1" stop-color="#cfd6ff" stop-opacity="0"/></radialGradient>
-    </defs>
-    <circle cx="260" cy="260" r="250" fill="url(#gl)" opacity=".35"/>
-    <circle cx="260" cy="260" r="205" fill="none" stroke="#e8be6e" stroke-opacity=".35" stroke-dasharray="2 8"/>
-    <g class="orbit" id="ring"></g>
-    <circle cx="260" cy="260" r="120" fill="url(#ml)"/>
-    <circle cx="260" cy="260" r="62" fill="url(#mg)"/>
-    <path d="M260 198a62 62 0 0 1 0 124a44 62 0 0 0 0-124z" fill="#17162c" opacity=".9"/>
-    <g id="stars"></g>
-  </svg>
-  <figcaption>THE MOON &amp; THE 27 NAKSHATRAS</figcaption>
-  </figure>
-</section>
-
-<section id="out" class="wrap" aria-live="polite">
-  <div class="sec-h"><h2>Your Panchang</h2><p id="meta"></p></div>
-  <div class="angs" id="angs"></div>
-  <p class="note" id="note"></p>
-</section>
-
-<section id="res" class="wrap" aria-live="polite">
-  <div class="sec-h"><h2 id="resH">People born on your Panchang</h2><p id="resP">Same Tithi, Vaar and Nakshatra</p></div>
-  <div class="people" id="people"></div>
-  <button class="more" id="more" type="button" hidden>Show more people</button>
-</section>
-
+  <p class="db"><b>35,000+</b><span>Verified Chart Database</span></p>
+  <section class="home-tools">
+    <a class="twin" href="/panchang"><h2>Panchang Twin</h2><span>→</span></a>
+    <a class="twin" href="/lagna"><h2>Lagna Twin</h2><span>→</span></a>
+  </section>
 </main>
-<footer class="wrap">Jyotifyy · Summaries and links from Wikipedia.</footer>
-
-<script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
-<script src="config.js"></script>
-<script src="panchang.js"></script>
-<script src="app.js"></script>
 </body>
 </html>
