@@ -159,7 +159,7 @@ function rows(){
  let col=+$('sort').value;if(col<2)keys.sort((a,b)=>all[col][a]-all[col][b]);
  $('list').innerHTML=keys.map(k=>{
  let [name,rule,theme]=cat[k],hit=mask!==null&&(mask&1<<k);
- return '<details class="y"><summary><div><b class="'+(hit?'found':'')+'">'+(hit?'✓ ':'')+name+'</b><small>'+theme+'</small></div>'+all.map((arr,j)=>'<div class="stat">'+pct(arr[k],N[j])+'<small>'+fmt(arr[k])+' charts</small><div class="track"><i style="width:'+100*arr[k]/N[j]+'%"></i></div></div>').join('')+'</summary><div class="exp">'+rule+'<br>Recorded · '+level(all[0][k],N[0])+' &nbsp; / &nbsp; Simulated · '+level(all[1][k],N[1])+'</div></details>'
+ return '<details class="y"><summary><div><b class="'+(hit?'found':'')+'">'+(hit?'✓ ':'')+name+'</b><small>'+theme+'</small></div>'+all.map((arr,j)=>'<div class="stat">'+pct(arr[k],N[j])+'<small>'+fmt(arr[k])+(arr[k]===1?' chart':' charts')+'</small><div class="track"><i style="width:'+100*arr[k]/N[j]+'%"></i></div></div>').join('')+'</summary><div class="exp">'+rule+'<br>Recorded · '+level(all[0][k],N[0])+' &nbsp; / &nbsp; Simulated · '+level(all[1][k],N[1])+'</div></details>'
  }).join('')||'<p>No matching rows. Try another name or clear the filter.</p>';
 }
 for(const id of ['sort','filter','mine'])$(id).oninput=rows;
@@ -170,7 +170,7 @@ function report(lon){
  let html='<div class="row"><div class="eyebrow">Your chart · '+signs[Math.floor(lon[0]/30)]+' rising</div><button id="print" class="sub">Print / Save PDF</button></div><h2>'+n+' of 25 yogas detected</h2>'+
  found.map(c=>'<span class="chip">'+c[0]+'</span>').join('');
  if(near)html+='<p class="note">A placement is near a sign or Navamsha boundary. Verify your time and longitudes before relying on it.</p>';
- html+='<h3>'+(n?'How many charts share all '+n+'?':'How many also have none?')+'</h3><p>'+(n?'The main count allows extra yogas. Exact matches have no other yoga from these 25.':'No listed rules matched. This is not a judgement of your chart.')+'</p><div class="grid">'+db.map((hist,j)=>{
+ html+='<h3>'+(n===1?'How many charts share this yoga?':n?'How many charts share all '+n+'?':'How many also have none?')+'</h3><p>'+(n?'The main count allows extra yogas. Exact matches have no other yoga from these 25.':'No listed rules matched. This is not a judgement of your chart.')+'</p><div class="grid">'+db.map((hist,j)=>{
  const exact=hist[mask]||0,hits=n?matches(hist,mask):exact;
  return '<div class="metric"><small>'+(j?'SIMULATED':'RECORDED')+'</small><strong>'+pct(hits,N[j])+'</strong>'+fmt(hits)+' of '+fmt(N[j])+'<br><small>'+level(hits,N[j])+' · '+fmt(exact)+' exact</small></div>'}).join('')+'</div><p class="small">Zero means no example in this sample. Frequency does not measure strength. Very small counts are especially uncertain.</p>';
  html+='<h3>Mahapurush bonus · '+mp.length+' of 5</h3><p>'+(mp.length?mp.map(c=>c[0]).join(' · '):'No Mahapurush Yoga detected.')+' Exactly '+mp.length+' occurred in '+fmt(bonusCounts[0][mp.length])+' recorded and '+fmt(bonusCounts[1][mp.length])+' simulated charts.</p>';
